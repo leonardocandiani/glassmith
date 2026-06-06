@@ -2,6 +2,10 @@
 
 **Forge real glass for the web.**
 
+<p align="center">
+  <img src="assets/hero.gif" alt="glassmith — a liquid glass lens refracting the background" width="300" />
+</p>
+
 Most "glassmorphism" is a blur and some transparency. Real glass *refracts* — it
 bends the light passing through it. glassmith gives you both: a universal
 crystalline base that works everywhere, and **true optical refraction** layered
