@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en" data-glass-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>glassmith — forge real glass for the web</title>
+  <meta name="description" content="Real optical refraction for the web — the crystalline glass technique from Aave's design system, productized." />
+
+  <!--
+    SELF-CONTAINED SHOWCASE. Inlines glassmith's tokens, CSS and JS so it opens
+    from ANYWHERE — double-click (file://), any server, any sub-path, offline.
+    Canonical importable source lives in /src and /components.
+  -->
+  <style>
+    /* ===== tokens (crystalline glass — see src/glass-tokens.css) ========= */
+    :root {
+      --glass-blur: 2px;            /* crystalline, not frosted — you see through it */
+      --glass-saturate: 160%;
+      --glass-brightness: 1.06;
+      --glass-tint: 255 255 255;
+      --glass-tint-alpha: 0.10;     /* a whisper of tint, never a heavy fill */
+      --glass-bg: rgb(var(--glass-tint) / var(--glass-tint-alpha));
+      --glass-border-color: rgb(255 255 255 / 0.55);
+      --glass-radius: 28px;
+      /* specular rim: lit top edge, soft shaded base, ambient depth */
+      --glass-shadow:
+        0 1px 0 rgb(255 255 255 / 0.7) inset,
+        0 -8px 16px -10px rgb(255 255 255 / 0.5) inset,
+        0 24px 50px -20px rgb(16 18 22 / 0.32),
+        0 4px 12px -6px rgb(16 18 22 / 0.18);
+      --glass-refract-scale: 72;
+      --glass-chroma: 2.5;          /* inter-channel split in px — keep it small */
+      --glass-text: #16181c;
+    }
+    [data-glass-theme="dark"] {
+      --glass-tint: 255 255 255;
+      --glass-tint-alpha: 0.08;
+      --glass-border-color: rgb(255 255 255 / 0.4);
+      --glass-shadow:
+        0 1px 0 rgb(255 255 255 / 0.45) inset,
+        0 -8px 16px -10px rgb(255 255 255 / 0.3) inset,
+        0 24px 50px -20px rgb(0 0 0 / 0.5),
+        0 4px 12px -6px rgb(0 0 0 / 0.35);
+      --glass-text: #f4f4f8;
+    }
+
+    /* ===== glass system (see src/glass.css) ============================= */
+    .glass {
+      position: relative;
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) brightness(var(--glass-brightness));
+      backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) brightness(var(--glass-brightness));
+      border: 1px solid var(--glass-border-color);
+      border-radius: var(--glass-radius);
+      box-shadow: var(--glass-shadow);
+      color: var(--glass-text);
+    }
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .glass { background: rgb(var(--glass-tint) / 0.8); }
+    }
+    .glass--card { --glass-radius: 30px; padding: 1.6rem; }
+    .glass--pill { --glass-radius: 999px; padding: 0.7rem 1.3rem; }
+    .glass--refract { will-change: backdrop-filter; }
+
+    @media (prefers-reduced-transparency: reduce) {
+      .glass { background: rgb(var(--glass-tint) / 0.92);
+        -webkit-backdrop-filter: none; backdrop-filter: none; }
+    }
+
+    /* ===== demo page ==================================================== */
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--glass-text);
+      min-height: 100%;
+      /* LIGHT, vibrant, with SHARP thin lines — crystalline glass needs a
+         busy backdrop with edges to bend, and shows best over light color. */
+      background:
+        radial-gradient(38rem 30rem at 14% 16%, #ffd27f, transparent 60%),
+        radial-gradient(36rem 30rem at 86% 18%, #ff9ecf, transparent 60%),
+        radial-gradient(44rem 40rem at 78% 88%, #86d2ff, transparent 60%),
+        radial-gradient(32rem 30rem at 16% 86%, #c9b3ff, transparent 60%),
+        repeating-linear-gradient(45deg, #f6f6fc 0 26px, #e9e9f5 26px 52px);
+      background-attachment: fixed;
+    }
+    [data-glass-theme="dark"] body {
+      background:
+        radial-gradient(38rem 30rem at 14% 16%, #ff8a00, transparent 58%),
+        radial-gradient(36rem 30rem at 86% 18%, #e52e71, transparent 58%),
+        radial-gradient(44rem 40rem at 78% 88%, #00a3ff, transparent 58%),
+        radial-gradient(32rem 30rem at 16% 86%, #7b2ff7, transparent 58%),
+        repeating-linear-gradient(45deg, #0c0c16 0 26px, #16162e 26px 52px);
+      background-attachment: fixed;
+    }
+    .wrap { max-width: 940px; margin: 0 auto; padding: 1.5rem 1.25rem 6rem; }
+    .nav {
+      position: sticky; top: 1rem; z-index: 10; display: flex; align-items: center;
+      gap: 1rem; padding: 0.7rem 1.2rem; margin-bottom: 2.5rem;
+    }
+    .nav strong { font-size: 1.05rem; letter-spacing: -0.01em; }
+    .nav .spacer { flex: 1; }
+    .nav button { font: inherit; cursor: pointer; color: inherit; background: transparent;
+      border: 0; padding: 0.4rem 0.7rem; border-radius: 8px; }
+    .nav button:hover { background: rgb(128 128 128 / 0.14); }
+    header.hero { text-align: center; margin: 1.5rem 0 3rem; }
+    header.hero h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); margin: 0 0 0.6rem; letter-spacing: -0.03em;
+      text-shadow: 0 1px 2px rgb(255 255 255 / 0.4); }
+    [data-glass-theme="dark"] header.hero h1 { text-shadow: 0 1px 2px rgb(0 0 0 / 0.4); }
+    header.hero p { font-size: 1.1rem; opacity: 0.85; margin: 0 auto; max-width: 36rem; line-height: 1.5; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.25rem; }
+    .card h3 { margin: 0 0 0.5rem; font-size: 1.15rem; }
+    .card p { margin: 0; opacity: 0.82; line-height: 1.5; font-size: 0.95rem; }
+    .pills { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 2.5rem 0; justify-content: center; }
+    .pill { cursor: pointer; font: inherit; color: inherit; font-weight: 600; }
+    /* ===== interactive playground (motion + switchable background) ===== */
+    .pg {
+      position: relative; margin: 3rem 0; height: 440px; border-radius: 28px;
+      overflow: hidden; box-shadow: 0 24px 50px -24px rgb(16 18 22 / 0.4);
+    }
+    .pg-bg { position: absolute; inset: -30%; }
+    /* high-contrast type behind the glass — this is what makes refraction read */
+    .pg-type {
+      position: absolute; inset: 0; padding: 4% 3%;
+      font-family: ui-sans-serif, system-ui, sans-serif; font-weight: 800;
+      font-size: clamp(40px, 8vw, 96px); line-height: 0.92; letter-spacing: -0.03em;
+      color: rgb(255 255 255 / 0.92); word-spacing: 0.1em; overflow: hidden;
+      text-transform: uppercase; user-select: none;
+    }
+    .pg-bg.grid {
+      background: linear-gradient(125deg, #7b2ff7, #1a2a6c 55%, #0f8a8a);
+    }
+    .pg-bg.aurora {
+      background:
+        radial-gradient(28rem 22rem at 22% 30%, #ff6b6b, transparent 60%),
+        radial-gradient(28rem 22rem at 78% 28%, #feca57, transparent 60%),
+        radial-gradient(32rem 26rem at 62% 78%, #48dbfb, transparent 60%),
+        radial-gradient(28rem 22rem at 30% 82%, #ff9ff3, transparent 60%),
+        #2a0a4a;
+      animation: pg-spin 20s linear infinite;
+    }
+    .pg-bg.conic {
+      background: conic-gradient(from 0deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3, #5f27cd, #ff6b6b);
+      animation: pg-spin 16s linear infinite;
+    }
+    .pg-bg.stripes {
+      background: repeating-linear-gradient(45deg, #f8b500 0 28px, #fff3c4 28px 56px, #ff5e62 56px 84px, #36d1dc 84px 112px);
+      animation: pg-drift 3.5s linear infinite;
+    }
+    .pg.paused .pg-bg, .pg.paused .pg-lens { animation-play-state: paused; }
+
+    @keyframes pg-drift { to { background-position: 113px 113px; } }
+    @keyframes pg-spin { to { transform: rotate(360deg); } }
+    @keyframes pg-glide {
+      0%, 100% { transform: translate(calc(-50% - 150px), -50%); }
+      50%      { transform: translate(calc(-50% + 150px), -50%); }
+    }
+
+    .pg-lens {
+      position: absolute; top: 50%; left: 50%; width: 340px; max-width: 68%;
+      text-align: center; transform: translate(-50%, -50%);
+      animation: pg-glide 7s ease-in-out infinite;
+      color: #fff; text-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+    }
+    .pg-lens h3 { margin: 0 0 0.3rem; }
+    .pg-lens p { margin: 0; opacity: 0.95; font-size: 0.88rem; }
+
+    .pg-controls {
+      position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 4px; z-index: 5;
+      --glass-text: #fff; --glass-tint-alpha: 0.14; font-size: 0.82rem; padding: 0.35rem 0.55rem;
+    }
+    .pg-controls .pg-label { opacity: 0.7; margin: 0 4px 0 6px; }
+    .pg-controls .pg-sep { width: 1px; height: 18px; background: rgb(255 255 255 / 0.25); margin: 0 4px; }
+    .pg-controls button {
+      font: inherit; cursor: pointer; color: #fff; background: transparent; border: 0;
+      padding: 0.3rem 0.6rem; border-radius: 999px; font-weight: 600;
+    }
+    .pg-controls button:hover { background: rgb(255 255 255 / 0.16); }
+    .pg-controls button.on { background: rgb(255 255 255 / 0.3); }
+    .readout { margin: 2.5rem auto 0; text-align: center; font-size: 0.85rem; opacity: 0.9;
+      padding: 0.9rem 1.1rem; max-width: 42rem; }
+    .readout small { opacity: 0.75; }
+    .badge { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px; font-weight: 600; }
+    .badge.on { background: rgb(16 145 90 / 0.22); color: #0a7a48; }
+    [data-glass-theme="dark"] .badge.on { background: rgb(52 211 153 / 0.25); color: #6ee7b7; }
+    .badge.off { background: rgb(200 60 60 / 0.2); color: #b03636; }
+    .foot { text-align: center; margin-top: 3rem; opacity: 0.7; font-size: 0.85rem; }
+    .foot a { color: inherit; }
+
+    /* live control panel */
+    .panel {
+      position: fixed; right: 14px; bottom: 14px; z-index: 100; width: 216px;
+      background: rgb(20 22 28 / 0.9); color: #fff; border-radius: 14px; padding: 12px 14px;
+      font: 12px/1.4 ui-sans-serif, system-ui, sans-serif;
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      box-shadow: 0 20px 40px -16px rgb(0 0 0 / 0.5);
+    }
+    .panel-title { font-weight: 700; margin-bottom: 8px; opacity: 0.9; letter-spacing: -0.01em; }
+    .panel-row { display: flex; align-items: center; gap: 8px; margin: 7px 0; }
+    .panel-row > span:first-child { flex: 0 0 62px; opacity: 0.82; }
+    .panel-row input { flex: 1; min-width: 0; accent-color: #ff8a00; }
+    .panel-row .pv { flex: 0 0 30px; text-align: right; font-variant-numeric: tabular-nums; opacity: 0.9; }
+    @media (max-width: 720px) { .panel { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="nav glass glass--refract" data-glass-scale="30" data-glass-chroma="2">
+      <strong>glassmith</strong>
+      <span class="spacer"></span>
+      <button id="toggle-theme">Theme: light</button>
+      <button id="toggle-refract">Refraction: on</button>
+    </nav>
+
+    <header class="hero">
+      <h1>Forge real glass for the web</h1>
+      <p>Crystalline optical refraction — the technique behind Apple's Liquid Glass
+        and Aave's design system — productized into tokens, recipes and components.</p>
+    </header>
+
+    <div class="grid">
+      <div class="card glass glass--card glass--refract">
+        <h3>Refraction</h3>
+        <p>An SVG displacement map bends the pixels behind the glass like a real
+          lens — a smooth body with a strong beveled edge.</p>
+      </div>
+      <div class="card glass glass--card glass--refract" data-glass-chroma="5">
+        <h3>Chromatic aberration</h3>
+        <p>R / G / B split by a few pixels at the edges and recombine — the
+          color fringe real thick glass shows.</p>
+      </div>
+      <div class="card glass glass--card glass--refract">
+        <h3>Specular rim</h3>
+        <p>A highlight rides the lit edge, derived from the map, keeping the glass
+          legible over anything.</p>
+      </div>
+    </div>
+
+    <div class="pills">
+      <button class="pill glass glass--pill glass--refract" data-glass-scale="26">Buy now</button>
+      <button class="pill glass glass--pill glass--refract" data-glass-scale="26">Learn more</button>
+      <button class="pill glass glass--pill glass--refract" data-glass-scale="26">Get started</button>
+    </div>
+
+    <div class="pg" id="pg">
+      <div class="pg-bg grid" id="pgbg">
+        <div class="pg-type" aria-hidden="true">REFRACT · LIQUID · GLASS · REFRACT · LIQUID · GLASS · REFRACT · LIQUID · GLASS · REFRACT · LIQUID · GLASS · REFRACT · LIQUID · GLASS · REFRACT · LIQUID · GLASS · REFRACT · LIQUID · GLASS ·</div>
+      </div>
+      <div class="pg-lens glass glass--card glass--refract" id="pglens">
+        <h3>Live refraction</h3>
+        <p>The glass glides; the background moves. Watch it bend through.</p>
+      </div>
+      <div class="pg-controls glass glass--pill" id="pgctl">
+        <span class="pg-label">Background</span>
+        <button data-bg="grid" class="on">Violet</button>
+        <button data-bg="aurora">Aurora</button>
+        <button data-bg="conic">Conic</button>
+        <button data-bg="stripes">Stripes</button>
+        <span class="pg-sep"></span>
+        <button id="toggle-motion" class="on">Motion: on</button>
+      </div>
+    </div>
+
+    <div class="readout glass">
+      Refraction support on this browser:
+      <span id="support" class="badge">…</span>
+      <br />
+      <small>On Safari &amp; Firefox refraction is silently skipped and you keep the
+        crystalline base — by design. See the README for the honest browser matrix.</small>
+    </div>
+
+    <p class="foot">
+      Refraction technique credit:
+      <a href="https://aave.com/design/building-glass-for-the-web" target="_blank" rel="noopener">Aave — Building glass for the web</a>.
+      glassmith is an independent, open-source implementation.
+    </p>
+  </div>
+
+  <aside class="panel" id="panel"><div class="panel-title">Lens — tune live</div></aside>
+
+  <script type="module">
+    /* ===== glassmith liquid-glass (mirror of src/liquid-glass.js) ========
+       Refraction via SVG feDisplacementMap. Chromatic aberration as three
+       displacement passes recombined additively (feComposite arithmetic, like
+       Aave), plus a specular highlight read from the map's blue channel. */
+    const NS = "http://www.w3.org/2000/svg";
+    let uid = 0, svgRoot = null, roGlobal = null;
+    const tracked = new WeakMap();
+    const debounceTimers = new WeakMap();
+
+    // Live, calibratable lens parameters (the control panel writes these).
+    // Defaults tuned for a real liquid-glass body: rim-concentrated bend.
+    const PARAMS = {
+      scale: 60,        // refraction strength (px of displacement)
+      curvature: 1.6,   // rim concentration: higher = bend hugs the edge
+      chroma: 3,        // chromatic split (px)
+      blur: 1,          // crystalline blur
+      glow: 1.8,        // specular strength
+    };
+
+    function supportsRefraction() {
+      if (typeof navigator === "undefined") return false;
+      const brands = navigator.userAgentData && navigator.userAgentData.brands;
+      if (brands && brands.length) {
+        return brands.some((b) => /Chromium|Google Chrome|Microsoft Edge|Opera/i.test(b.brand));
+      }
+      const ua = navigator.userAgent;
+      const isFirefox = /Firefox|FxiOS/.test(ua);
+      const isSafari = /Safari/.test(ua) && !/Chrome|Chromium|CriOS|Edg|OPR/.test(ua);
+      return /Chrome|Chromium|Edg|OPR/.test(ua) && !isFirefox && !isSafari;
+    }
+
+    function sdRoundedRect(px, py, halfW, halfH, r) {
+      const qx = Math.abs(px) - halfW + r, qy = Math.abs(py) - halfH + r;
+      return Math.min(Math.max(qx, qy), 0) + Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) - r;
+    }
+
+    // R/G = displacement vector at the edges; B = specular height on the lit edge.
+    function buildDisplacementMap(w, h, radius, curvature, lightAngle) {
+      w = Math.max(1, Math.round(w)); h = Math.max(1, Math.round(h));
+      const canvas = Object.assign(document.createElement("canvas"), { width: w, height: h });
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      const img = ctx.createImageData(w, h), data = img.data;
+      const halfW = w / 2, halfH = h / 2, r = Math.min(radius, halfW, halfH);
+      const la = (lightAngle ?? 45) * Math.PI / 180, lx = Math.cos(la), ly = Math.sin(la);
+      const clamp = (v) => (v < -1 ? -1 : v > 1 ? 1 : v);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const px = x - halfW + 0.5, py = y - halfH + 0.5;
+        const d = sdRoundedRect(px, py, halfW, halfH, r);
+        let dx = 0, dy = 0, spec = 0;
+        if (d <= 0) {
+          // SEPARABLE lens field: each axis displaces toward its own edge,
+          // independently. The sign flip of each axis sits exactly where that
+          // axis's displacement is zero (px=0 / py=0), so it's seamless in ANY
+          // shape — long pill or rectangular card alike. curvature controls how
+          // concentrated the bend is toward the rim.
+          const ax = px / halfW, ay = py / halfH;          // -1..1 per axis
+          const ex = Math.pow(Math.abs(ax), curvature);    // 0 center → 1 edge
+          const ey = Math.pow(Math.abs(ay), curvature);
+          dx = -Math.sign(ax) * ex;
+          dy = -Math.sign(ay) * ey;
+          const sl = Math.hypot(dx, dy) || 1;              // specular toward the light at the rim
+          spec = Math.max(0, (-dx / sl) * lx + (-dy / sl) * ly) * Math.max(ex, ey);
+        }
+        const i = (y * w + x) * 4;
+        data[i] = 128 + clamp(dx) * 127; data[i + 1] = 128 + clamp(dy) * 127;
+        data[i + 2] = 128 + spec * 127; data[i + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+      return canvas.toDataURL();
+    }
+
+    const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+
+    function ensureSvgRoot() {
+      if (svgRoot && document.body.contains(svgRoot)) return svgRoot;
+      svgRoot = document.createElementNS(NS, "svg");
+      svgRoot.setAttribute("aria-hidden", "true");
+      svgRoot.style.cssText = "position:absolute;overflow:hidden;width:0;height:0";
+      document.body.appendChild(svgRoot);
+      return svgRoot;
+    }
+
+    function buildFilter(mapUrl, w, h, scale, chroma, blur, glow) {
+      const root = ensureSvgRoot();
+      const id = "glassmith-" + (++uid);   // fresh id each build (Safari cache quirk)
+      const m = Math.max(30, Math.round(Math.min(w, h) * 0.6)); // room so big displacement isn't clipped
+      const f = el("filter", { id, filterUnits: "userSpaceOnUse", primitiveUnits: "userSpaceOnUse",
+        "color-interpolation-filters": "sRGB", x: -m, y: -m, width: w + 2 * m, height: h + 2 * m });
+      // map base: neutral grey, then the lens map over it (Aave structure).
+      f.appendChild(el("feFlood", { "flood-color": "rgb(128,128,128)", "flood-opacity": "1", result: "mapBg" }));
+      const feImg = document.createElementNS(NS, "feImage");
+      feImg.setAttribute("href", mapUrl);
+      feImg.setAttributeNS("http://www.w3.org/1999/xlink", "href", mapUrl);
+      feImg.setAttribute("x", "0"); feImg.setAttribute("y", "0");
+      feImg.setAttribute("width", String(w)); feImg.setAttribute("height", String(h));
+      feImg.setAttribute("preserveAspectRatio", "none");
+      feImg.setAttribute("result", "rawMap");
+      f.appendChild(feImg);
+      f.appendChild(el("feComposite", { in: "rawMap", in2: "mapBg", operator: "over", result: "map" }));
+      let src = "SourceGraphic";
+      if (blur > 0) { f.appendChild(el("feGaussianBlur", { in: "SourceGraphic", stdDeviation: blur, result: "blurred" })); src = "blurred"; }
+      const disp = (sc, result) => el("feDisplacementMap", { in: src, in2: "map", scale: sc, xChannelSelector: "R", yChannelSelector: "G", result });
+      const chan = (inp, values, result) => el("feColorMatrix", { in: inp, type: "matrix", values, result });
+      if (chroma > 0) {
+        f.appendChild(disp(scale + chroma, "rawR")); f.appendChild(chan("rawR", "1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0", "dR"));
+        f.appendChild(disp(scale, "rawG"));          f.appendChild(chan("rawG", "0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0", "dG"));
+        f.appendChild(disp(scale - chroma, "rawB")); f.appendChild(chan("rawB", "0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0", "dB"));
+        f.appendChild(el("feComposite", { in: "dR", in2: "dG", operator: "arithmetic", k1: 0, k2: 1, k3: 1, k4: 0, result: "rg" }));
+        f.appendChild(el("feComposite", { in: "rg", in2: "dB", operator: "arithmetic", k1: 0, k2: 1, k3: 1, k4: 0, result: "lens" }));
+      } else {
+        f.appendChild(disp(scale, "lens"));
+      }
+      if (glow > 0) {
+        // specular: blue channel of the map as a soft white highlight, added over
+        f.appendChild(el("feColorMatrix", { in: "map", type: "matrix",
+          values: `0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 ${1.2 * glow} 0 ${-0.5 * 1.2 * glow}`, result: "spec" }));
+        f.appendChild(el("feComposite", { in: "spec", in2: "lens", operator: "arithmetic", k1: 0, k2: 1, k3: 1, k4: 0 }));
+      }
+      root.appendChild(f);
+      return id;
+    }
+
+    function readToken(el2, name, fb) { const n = parseFloat(getComputedStyle(el2).getPropertyValue(name).trim()); return Number.isFinite(n) ? n : fb; }
+    function numAttr(el2, key, fb) { const v = el2.dataset["glass" + key[0].toUpperCase() + key.slice(1)]; const n = v == null ? NaN : parseFloat(v); return Number.isFinite(n) ? n : fb; }
+
+    function refract(el2, options = {}) {
+      if (!el2) return null;
+      if (!options.force && !supportsRefraction()) return null;
+      const rect = el2.getBoundingClientRect();
+      const w = Math.round(rect.width), h = Math.round(rect.height);
+      if (!w || !h) return null;
+      const radius = parseFloat(getComputedStyle(el2).borderTopLeftRadius) || 0;
+      const scale = options.scale ?? PARAMS.scale;
+      const chroma = options.chroma ?? PARAMS.chroma;
+      const curvature = options.curvature ?? PARAMS.curvature;
+      const blur = options.blur ?? PARAMS.blur;
+      const glow = options.glow ?? PARAMS.glow;
+      const saturate = options.saturate ?? readToken(el2, "--glass-saturate", 160);
+      const brightness = options.brightness ?? readToken(el2, "--glass-brightness", 1.06);
+      const map = buildDisplacementMap(w, h, radius, curvature, options.lightAngle);
+      const id = buildFilter(map, w, h, scale, chroma, blur, glow);
+      const value = `url(#${id}) saturate(${saturate}%) brightness(${brightness})`;
+      el2.style.backdropFilter = value; el2.style.webkitBackdropFilter = value;
+      el2.dataset.glassmithActive = "true";
+      // drop the previous filter node (we made a fresh id) to avoid buildup
+      const prev = tracked.get(el2);
+      if (prev && svgRoot) { const old = svgRoot.querySelector("#" + prev); if (old) old.remove(); }
+      tracked.set(el2, id);
+      return id;
+    }
+
+    function refractAll(selector = ".glass--refract", options = {}) {
+      const els = Array.from(document.querySelectorAll(selector));
+      if (!options.force && !supportsRefraction()) return [];
+      const apply = (e) => refract(e, {
+        ...options,
+        scale: numAttr(e, "scale", options.scale),
+        chroma: numAttr(e, "chroma", options.chroma),
+        curvature: numAttr(e, "curvature", options.curvature),
+      });
+      els.forEach(apply);
+      if (typeof ResizeObserver !== "undefined") {
+        if (roGlobal) roGlobal.disconnect();          // don't accumulate observers
+        roGlobal = new ResizeObserver((entries) => { for (const en of entries) { clearTimeout(debounceTimers.get(en.target)); debounceTimers.set(en.target, setTimeout(() => apply(en.target), 120)); } });
+        els.forEach((e) => roGlobal.observe(e));
+      }
+      return els;
+    }
+
+    function clearRefraction(el2) {
+      if (!el2) return;
+      el2.style.backdropFilter = ""; el2.style.webkitBackdropFilter = "";
+      delete el2.dataset.glassmithActive;
+      const id = tracked.get(el2);
+      if (id && svgRoot) { const f = svgRoot.querySelector("#" + id); if (f) f.remove(); }
+    }
+
+    /* ===== demo wiring ================================================== */
+    const supportBadge = document.getElementById("support");
+    const supported = supportsRefraction();
+    supportBadge.textContent = supported ? "active (Chromium)" : "skipped (crystalline fallback)";
+    supportBadge.className = "badge " + (supported ? "on" : "off");
+    refractAll();
+
+    // playground: switch background live + toggle motion
+    const pg = document.getElementById("pg");
+    const pgbg = document.getElementById("pgbg");
+    const pgctl = document.getElementById("pgctl");
+    pgctl.querySelectorAll("button[data-bg]").forEach((b) => {
+      b.addEventListener("click", () => {
+        pgbg.className = "pg-bg " + b.dataset.bg;
+        pgctl.querySelectorAll("button[data-bg]").forEach((x) => x.classList.toggle("on", x === b));
+      });
+    });
+    const motionBtn = document.getElementById("toggle-motion");
+    motionBtn.addEventListener("click", () => {
+      const paused = pg.classList.toggle("paused");
+      motionBtn.classList.toggle("on", !paused);
+      motionBtn.textContent = "Motion: " + (paused ? "off" : "on");
+    });
+
+    // control panel — calibrate the lens live (like Aave's demo)
+    const panel = document.getElementById("panel");
+    if (panel && supported) {
+      const fields = [
+        ["scale", "Refraction", 0, 160, 1],
+        ["curvature", "Curvature", 0.5, 5, 0.1],
+        ["chroma", "Chroma", 0, 10, 0.5],
+        ["blur", "Blur", 0, 4, 0.5],
+        ["glow", "Glow", 0, 3, 0.1],
+      ];
+      let raf = 0;
+      fields.forEach(([key, label, min, max, step]) => {
+        const row = document.createElement("label");
+        row.className = "panel-row";
+        row.innerHTML = `<span>${label}</span><input type="range" min="${min}" max="${max}" step="${step}" value="${PARAMS[key]}"><span class="pv">${PARAMS[key]}</span>`;
+        const input = row.querySelector("input"), val = row.querySelector(".pv");
+        input.addEventListener("input", () => {
+          PARAMS[key] = +input.value;
+          val.textContent = input.value;
+          // re-apply ONLY the playground lens — instant, no full-page rebuild
+          cancelAnimationFrame(raf);
+          raf = requestAnimationFrame(() => refract(document.getElementById("pglens"), PARAMS));
+        });
+        panel.appendChild(row);
+      });
+    } else if (panel) {
+      panel.style.display = "none";
+    }
+
+    const html = document.documentElement;
+    const themeBtn = document.getElementById("toggle-theme");
+    themeBtn.addEventListener("click", () => {
+      const next = html.dataset.glassTheme === "dark" ? "light" : "dark";
+      html.dataset.glassTheme = next;
+      themeBtn.textContent = "Theme: " + next;
+      refractAll(); // rebuild for the new tint
+    });
+
+    let on = true;
+    const refBtn = document.getElementById("toggle-refract");
+    refBtn.addEventListener("click", () => {
+      on = !on;
+      if (on) refractAll();
+      else document.querySelectorAll(".glass--refract").forEach(clearRefraction);
+      refBtn.textContent = "Refraction: " + (on ? "on" : "off");
+    });
+  </script>
+</body>
+</html>

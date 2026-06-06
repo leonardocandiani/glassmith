@@ -1,0 +1,83 @@
+/* ============================================================================
+ * glassmith — design tokens
+ * ----------------------------------------------------------------------------
+ * Every glass surface is parameterized by these custom properties. Re-theme the
+ * whole system by overriding tokens — never by editing the classes.
+ *
+ * The defaults are CRYSTALLINE: you see the backdrop through the glass, only
+ * refracted — not a heavy frosted fill. That's the Aave look. Import this
+ * before glass.css.
+ * ========================================================================== */
+
+:root {
+  /* --- diffusion ------------------------------------------------------- */
+  --glass-blur: 2px;           /* crystalline — a light touch, not frosted-opaque */
+  --glass-saturate: 160%;
+  --glass-brightness: 1.06;
+
+  /* --- tint / fill ----------------------------------------------------- */
+  /* A whisper of tint keeps the surface visible without hiding the backdrop. */
+  --glass-tint: 255 255 255;
+  --glass-tint-alpha: 0.1;
+  --glass-bg: rgb(var(--glass-tint) / var(--glass-tint-alpha));
+
+  /* --- rim / border ---------------------------------------------------- */
+  --glass-border-color: rgb(255 255 255 / 0.55);
+  --glass-border-width: 1px;
+  --glass-radius: 24px;
+
+  /* --- specular + depth (one composed shadow) -------------------------- */
+  /* lit top edge, soft shaded base, ambient drop. */
+  --glass-shadow:
+    0 1px 0 rgb(255 255 255 / 0.7) inset,
+    0 -8px 16px -10px rgb(255 255 255 / 0.5) inset,
+    0 24px 50px -20px rgb(16 18 22 / 0.32),
+    0 4px 12px -6px rgb(16 18 22 / 0.18);
+
+  /* --- refraction (liquid glass — Chromium) ---------------------------- */
+  --glass-refract-scale: 60;   /* refraction strength px, read by liquid-glass.js */
+  --glass-chroma: 3;           /* inter-channel split px — keep small (~2–5)   */
+
+  /* --- motion ---------------------------------------------------------- */
+  --glass-transition: 220ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* --- dark surfaces ---------------------------------------------------------
+ * Still crystalline. A faint white tint + a softer white rim keep the glass
+ * readable over dark, colorful backdrops — never a translucent black fill,
+ * which vanishes on dark.
+ * ------------------------------------------------------------------------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --glass-tint: 255 255 255;
+    --glass-tint-alpha: 0.08;
+    --glass-border-color: rgb(255 255 255 / 0.4);
+    --glass-shadow:
+      0 1px 0 rgb(255 255 255 / 0.45) inset,
+      0 -8px 16px -10px rgb(255 255 255 / 0.3) inset,
+      0 24px 50px -20px rgb(0 0 0 / 0.5),
+      0 4px 12px -6px rgb(0 0 0 / 0.35);
+  }
+}
+
+[data-glass-theme="dark"] {
+  --glass-tint: 255 255 255;
+  --glass-tint-alpha: 0.08;
+  --glass-border-color: rgb(255 255 255 / 0.4);
+  --glass-shadow:
+    0 1px 0 rgb(255 255 255 / 0.45) inset,
+    0 -8px 16px -10px rgb(255 255 255 / 0.3) inset,
+    0 24px 50px -20px rgb(0 0 0 / 0.5),
+    0 4px 12px -6px rgb(0 0 0 / 0.35);
+}
+
+[data-glass-theme="light"] {
+  --glass-tint: 255 255 255;
+  --glass-tint-alpha: 0.1;
+  --glass-border-color: rgb(255 255 255 / 0.55);
+  --glass-shadow:
+    0 1px 0 rgb(255 255 255 / 0.7) inset,
+    0 -8px 16px -10px rgb(255 255 255 / 0.5) inset,
+    0 24px 50px -20px rgb(16 18 22 / 0.32),
+    0 4px 12px -6px rgb(16 18 22 / 0.18);
+}

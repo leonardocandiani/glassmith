@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" data-glass-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>glassmith — integration example</title>
+
+  <!--
+    REAL-INTEGRATION EXAMPLE. Imports glassmith from ../src, the way a project
+    would. Because of that it MUST be served from the REPO ROOT:
+
+        python3 -m http.server      # from the glassmith/ folder
+        # then open http://localhost:8000/examples/
+
+    For a zero-config, open-anywhere demo, use the self-contained ../index.html.
+  -->
+  <link rel="stylesheet" href="../src/glass-tokens.css" />
+  <link rel="stylesheet" href="../src/glass.css" />
+
+  <script>
+    // Guard: this example imports from ../src, which browsers block over file://.
+    if (location.protocol === "file:") {
+      addEventListener("DOMContentLoaded", function () {
+        var o = document.createElement("div");
+        o.style.cssText =
+          "position:fixed;inset:0;z-index:99999;display:grid;place-items:center;" +
+          "padding:2rem;text-align:center;background:#0b0b14;color:#fff;" +
+          "font:16px/1.6 ui-sans-serif,system-ui,sans-serif";
+        o.innerHTML =
+          '<div style="max-width:36rem">' +
+          '<h1 style="font-size:1.7rem;margin:0 0 1rem;letter-spacing:-0.02em">Open the root demo instead</h1>' +
+          '<p style="opacity:.85">This integration example imports glassmith from <code>../src</code>, ' +
+          "which browsers block over <code>file://</code>. That's why it looks broken.</p>" +
+          '<p style="opacity:.85">For a zero-config demo, double-click <b>index.html</b> in the repo ' +
+          "root — it's self-contained and works offline. Or serve this one from the repo root:</p>" +
+          '<pre style="background:#15152e;padding:1rem;border-radius:12px;text-align:left;overflow:auto">' +
+          "python3 -m http.server\n# then open http://localhost:8000/examples/</pre></div>";
+        document.body.appendChild(o);
+      });
+    }
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      color: #16181c; min-height: 100%;
+      background:
+        radial-gradient(38rem 30rem at 14% 16%, #ffd27f, transparent 60%),
+        radial-gradient(36rem 30rem at 86% 18%, #ff9ecf, transparent 60%),
+        radial-gradient(44rem 40rem at 78% 88%, #86d2ff, transparent 60%),
+        radial-gradient(32rem 30rem at 16% 86%, #c9b3ff, transparent 60%),
+        repeating-linear-gradient(45deg, #f6f6fc 0 26px, #e9e9f5 26px 52px);
+      background-attachment: fixed;
+      display: grid; place-items: center; gap: 1.5rem; padding: 8vh 1.5rem;
+    }
+    h1 { width: 100%; max-width: 720px; margin: 0; font-weight: 600; letter-spacing: -0.02em; font-size: clamp(1.6rem, 4vw, 2.4rem); }
+    .row { display: flex; flex-wrap: wrap; gap: 1.25rem; width: 100%; max-width: 720px; }
+    .card { flex: 1 1 200px; }
+    .card h3 { margin: 0 0 0.4rem; font-size: 1.1rem; }
+    .card p { margin: 0; opacity: 0.82; line-height: 1.5; font-size: 0.95rem; }
+    .pill { cursor: pointer; font: inherit; color: inherit; font-weight: 600; }
+    .pills { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <h1>glassmith — imported from <code>../src</code></h1>
+
+  <div class="row">
+    <div class="card glass glass--card glass--refract" data-glass-scale="60">
+      <h3>Crystalline card</h3>
+      <p>Imported CSS + JS from <code>src/</code>. Refraction activates on Chromium,
+        crystalline base everywhere else.</p>
+    </div>
+    <div class="card glass glass--card glass--refract" data-glass-scale="64" data-glass-chroma="4">
+      <h3>Chromatic edge</h3>
+      <p>A few pixels of channel split at the rim — the subtle fringe real glass shows.</p>
+    </div>
+  </div>
+
+  <div class="pills">
+    <button class="pill glass glass--pill glass--refract" data-glass-scale="14">Buy now</button>
+    <button class="pill glass glass--pill glass--refract" data-glass-scale="14">Learn more</button>
+  </div>
+
+  <script type="module">
+    import { refractAll } from "../src/liquid-glass.js";
+    refractAll();
+  </script>
+</body>
+</html>

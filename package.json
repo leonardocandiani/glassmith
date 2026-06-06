@@ -1,0 +1,56 @@
+{
+  "name": "glassmith",
+  "version": "0.1.0",
+  "description": "Forge real glass for the web — optical refraction, specular highlights and chromatic aberration as framework-agnostic tokens, CSS and components. The technique behind Apple Liquid Glass and Aave's design system, with honest cross-browser fallbacks.",
+  "type": "module",
+  "main": "src/liquid-glass.js",
+  "module": "src/liquid-glass.js",
+  "exports": {
+    ".": "./src/liquid-glass.js",
+    "./css": "./src/glass.css",
+    "./tokens": "./src/glass-tokens.css",
+    "./react": "./components/react/Glass.tsx",
+    "./vue": "./components/vue/Glass.vue"
+  },
+  "files": [
+    "src",
+    "components",
+    "references",
+    "index.html",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": [
+    "*.css",
+    "./src/liquid-glass.js"
+  ],
+  "scripts": {
+    "demo": "python3 -m http.server 8777"
+  },
+  "keywords": [
+    "glassmorphism",
+    "liquid-glass",
+    "glass",
+    "refraction",
+    "backdrop-filter",
+    "feDisplacementMap",
+    "svg-filter",
+    "chromatic-aberration",
+    "frosted-glass",
+    "css",
+    "ui",
+    "design-system",
+    "react",
+    "vue"
+  ],
+  "author": "Leonardo Candiani Lima",
+  "license": "MIT",
+  "homepage": "https://github.com/leonardocandiani/glassmith#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/leonardocandiani/glassmith.git"
+  },
+  "bugs": {
+    "url": "https://github.com/leonardocandiani/glassmith/issues"
+  }
+}
