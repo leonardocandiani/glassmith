@@ -1,12 +1,38 @@
-# glassmith
+<!-- Banner -->
+<div align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,50:1a1a2e,100:00d9ff&height=200&section=header&text=glassmith&fontSize=54&fontColor=ffffff&animation=fadeIn&fontAlignY=36&desc=Forge%20real%20glass%20for%20the%20web&descAlignY=58&descSize=16" alt="glassmith" width="100%" />
+</div>
 
-**Forge real glass for the web.**
+<div align="center">
 
-<p align="center">
-  <img src="assets/hero.gif" alt="glassmith — a liquid glass lens refracting the background" width="300" />
-</p>
+  <br>
+  <img src="assets/hero.gif" alt="glassmith: a liquid glass lens refracting the background" width="300" />
+  <br><br>
 
-Most "glassmorphism" is a blur and some transparency. Real glass *refracts* — it
+  <p><strong>Optical refraction, chromatic aberration and specular highlights, with honest cross-browser fallbacks.</strong></p>
+
+  <p>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-00d9ff?style=for-the-badge" alt="License: MIT" /></a>
+    <img src="https://img.shields.io/badge/dependencies-zero-00d9ff?style=for-the-badge" alt="dependencies: zero" />
+    <img src="https://img.shields.io/badge/works%20with-HTML%2C%20React%2C%20Vue-1a1a2e?style=for-the-badge" alt="works with: HTML, React, Vue" />
+    <a href="https://github.com/leonardocandiani/glassmith/pulls"><img src="https://img.shields.io/badge/PRs-welcome-1a1a2e?style=for-the-badge" alt="PRs: welcome" /></a>
+  </p>
+
+  <p>
+  <a href="#the-honest-part-first">The honest part first</a> •
+  <a href="#quick-start">Quick start</a> •
+  <a href="#see-it">See it</a> •
+  <a href="#classes">Classes</a> •
+  <a href="#tokens">Tokens</a> •
+  <a href="#javascript-api">JavaScript API</a> •
+  <a href="#accessibility">Accessibility</a> •
+  <a href="#license">License</a>
+  </p>
+</div>
+
+<br>
+
+Most "glassmorphism" is a blur and some transparency. Real glass *refracts*: it
 bends the light passing through it. glassmith gives you both: a universal
 crystalline base that works everywhere, and **true optical refraction** layered
 on top, using the SVG displacement technique behind Apple's Liquid Glass and
@@ -25,13 +51,13 @@ and degrades gracefully, so you never promise an effect you can't deliver.
 
 | Layer | What it does | Where it works |
 | --- | --- | --- |
-| **Crystalline base** (`blur` + `saturate` + tint + lit rim) | See-through glass, not a heavy frost | **Everywhere** — Chrome, Edge, Safari, Firefox |
+| **Crystalline base** (`blur` + `saturate` + tint + lit rim) | See-through glass, not a heavy frost | **Everywhere** (Chrome, Edge, Safari, Firefox) |
 | **Refraction** (`feDisplacementMap` lens distortion) | Bends the background like real glass | **Chromium only** (Chrome, Edge, Brave, Arc, Opera) |
 
 `backdrop-filter: url(#svgFilter)` is ignored by Safari and Firefox
 ([WebKit bug #245510](https://bugs.webkit.org/show_bug.cgi?id=245510), still open).
 On those browsers glassmith **silently skips refraction and keeps the crystalline
-base** — by design. Anything you mark with `.glass--refract` is safe to ship
+base** (by design). Anything you mark with `.glass--refract` is safe to ship
 everywhere; the refraction is pure progressive enhancement.
 
 ![refraction close-up](assets/refraction.png)
@@ -56,7 +82,7 @@ everywhere; the refraction is pure progressive enhancement.
 </script>
 ```
 
-Or let it auto-init — add `data-glassmith-auto` to the script tag and skip the
+Or let it auto-init: add `data-glassmith-auto` to the script tag and skip the
 boot code:
 
 ```html
@@ -93,7 +119,7 @@ import "glassmith/css";
 
 ## See it
 
-Open the self-contained showcase — it works from anywhere, even offline:
+Open the self-contained showcase, it works from anywhere, even offline:
 
 ```bash
 # any of these work:
@@ -113,7 +139,7 @@ Compose them on any element.
 
 | Class | Effect |
 | --- | --- |
-| `.glass` | The base crystalline surface — tint, blur, lit rim (required) |
+| `.glass` | The base crystalline surface: tint, blur, lit rim (required) |
 | `.glass--grain` | Faint material noise overlay |
 | `.glass--refract` | Opt in to real refraction (Chromium) |
 | `.glass--thin` / `.glass--thick` | Lighter / heavier diffusion |
@@ -124,7 +150,7 @@ Per-element refraction overrides via data attributes:
 
 ## Tokens
 
-Re-theme the whole system by overriding CSS custom properties — never by editing
+Re-theme the whole system by overriding CSS custom properties, never by editing
 classes. Dark mode is automatic (`prefers-color-scheme`) and overridable with
 `data-glass-theme="light|dark"`.
 
@@ -174,24 +200,24 @@ text contrast against the worst-case background. See
 A per-element displacement map encodes a refraction vector field (R = horizontal,
 G = vertical) that is flat in the center and curves toward the edges, like a real
 lens. An SVG `<feDisplacementMap>` reads it and bends the pixels behind the glass.
-Chromatic aberration runs three displacement passes — one per color channel — at
+Chromatic aberration runs three displacement passes (one per color channel) at
 slightly different strengths, the way thick glass splits light.
 
 Deep dives:
 
-- [`references/anatomy.md`](references/anatomy.md) — the layers of a glass surface
-- [`references/recipes.md`](references/recipes.md) — copy-paste CSS recipes
-- [`references/svg-refraction.md`](references/svg-refraction.md) — the displacement technique
-- [`references/performance.md`](references/performance.md) — keeping it fast
-- [`references/accessibility.md`](references/accessibility.md) — inclusive glass
-- [`references/browser-support.md`](references/browser-support.md) — the full matrix
+- [`references/anatomy.md`](references/anatomy.md): the layers of a glass surface
+- [`references/recipes.md`](references/recipes.md): copy-paste CSS recipes
+- [`references/svg-refraction.md`](references/svg-refraction.md): the displacement technique
+- [`references/performance.md`](references/performance.md): keeping it fast
+- [`references/accessibility.md`](references/accessibility.md): inclusive glass
+- [`references/browser-support.md`](references/browser-support.md): the full matrix
 
 ---
 
 ## Credits
 
 The refraction technique is documented by **Aave** in
-[Building glass for the web](https://aave.com/design/building-glass-for-the-web) —
+[Building glass for the web](https://aave.com/design/building-glass-for-the-web):
 the optics, the displacement-field math, and the layered architecture all come
 from their write-up. glassmith is an independent, open-source implementation of
 those ideas, and also draws on the open-source community work of
@@ -203,3 +229,29 @@ If you use glassmith, a nod to Aave's original article is the right thing to do.
 ## License
 
 [MIT](LICENSE) © Leonardo Candiani Lima
+
+<br>
+
+---
+
+<div align="center">
+  <p><strong>Built by <a href="https://github.com/leonardocandiani">Leonardo Candiani</a></strong> · More projects at <a href="https://github.com/leonardocandiani?tab=repositories">github.com/leonardocandiani</a></p>
+  <a href="https://leonardocandiani.com.br">
+    <img src="https://img.shields.io/badge/-Website-0d1117?style=for-the-badge&logo=safari&logoColor=00d9ff" alt="Website" />
+  </a>
+  <a href="https://github.com/leonardocandiani">
+    <img src="https://img.shields.io/badge/-GitHub-0d1117?style=for-the-badge&logo=github&logoColor=00d9ff" alt="GitHub" />
+  </a>
+  <a href="https://instagram.com/leonardocandiani">
+    <img src="https://img.shields.io/badge/-Instagram-E4405F?style=for-the-badge&logo=instagram&logoColor=white" alt="Instagram" />
+  </a>
+  <a href="https://youtube.com/@oleonardocandiani">
+    <img src="https://img.shields.io/badge/-YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="YouTube" />
+  </a>
+</div>
+
+<br>
+
+<div align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:00d9ff,50:1a1a2e,100:0d1117&height=120&section=footer&text=Thanks%20for%20stopping%20by&fontSize=18&fontColor=ffffff&fontAlignY=72" alt="Thanks for stopping by" width="100%" />
+</div>
