@@ -1,6 +1,12 @@
+<!-- readme-padrao:header -->
 <!-- Banner -->
 <div align="center">
   <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,50:1a1a2e,100:00d9ff&height=200&section=header&text=glassmith&fontSize=54&fontColor=ffffff&animation=fadeIn&fontAlignY=36&desc=Forge%20real%20glass%20for%20the%20web&descAlignY=58&descSize=16" alt="glassmith" width="100%" />
+</div>
+
+<!-- Typing -->
+<div align="center">
+  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=21&duration=2800&pause=900&color=00d9ff&center=true&vCenter=true&width=840&lines=Forge+real+glass+for+the+web;Optical+refraction%2C+not+just+blur+and+transparency;Chromatic+aberration+and+specular+highlights;Honest+fallbacks%3A+Chromium+refracts%2C+the+rest+stays+crystalline" alt="Forge real glass for the web" />
 </div>
 
 <div align="center">
@@ -19,18 +25,35 @@
   </p>
 
   <p>
-  <a href="#the-honest-part-first">The honest part first</a> •
-  <a href="#quick-start">Quick start</a> •
-  <a href="#see-it">See it</a> •
-  <a href="#classes">Classes</a> •
-  <a href="#tokens">Tokens</a> •
-  <a href="#javascript-api">JavaScript API</a> •
-  <a href="#accessibility">Accessibility</a> •
-  <a href="#license">License</a>
+    <a href="#the-honest-part-first">The honest part first</a> •
+    <a href="#quick-start">Quick start</a> •
+    <a href="#see-it">See it</a> •
+    <a href="#classes">Classes</a> •
+    <a href="#tokens">Tokens</a> •
+    <a href="#javascript-api">JavaScript API</a> •
+    <a href="#accessibility">Accessibility</a> •
+    <a href="#license">License</a>
   </p>
 </div>
 
 <br>
+
+> **glassmith** gives you two layers: a crystalline base (blur, saturate, tint, lit rim) that works in every browser, and true SVG-displacement refraction on top where the engine supports it. Mark an element `.glass--refract` and ship it everywhere.
+
+## What it is
+
+```yaml
+product:    CSS + tiny JS library for real glass surfaces on the web
+base:       crystalline layer: blur + saturate + tint + lit rim, every browser
+refraction: feDisplacementMap lens distortion via backdrop-filter: url(), Chromium only
+fallback:   Safari and Firefox silently keep the crystalline base, by design
+usage:      two stylesheets + refractAll(), or data-glassmith-auto on the script tag
+frameworks: plain HTML, React, Vue; no build step, no dependencies
+credits:    technique from Apple's Liquid Glass and Aave's design system write-up
+license:    MIT
+```
+
+<!-- /readme-padrao:header -->
 
 Most "glassmorphism" is a blur and some transparency. Real glass *refracts*: it
 bends the light passing through it. glassmith gives you both: a universal
@@ -230,12 +253,14 @@ If you use glassmith, a nod to Aave's original article is the right thing to do.
 
 [MIT](LICENSE) © Leonardo Candiani Lima
 
+<!-- readme-padrao:footer -->
 <br>
 
 ---
 
 <div align="center">
   <p><strong>Built by <a href="https://github.com/leonardocandiani">Leonardo Candiani</a></strong> · More projects at <a href="https://github.com/leonardocandiani?tab=repositories">github.com/leonardocandiani</a></p>
+  <p>Leonardo Candiani builds AI agents that talk, decide and close deals. Cofounder of SixQuasar, operating Proteauto, SegSmart and IACall end to end.</p>
   <a href="https://leonardocandiani.com.br">
     <img src="https://img.shields.io/badge/-Website-0d1117?style=for-the-badge&logo=safari&logoColor=00d9ff" alt="Website" />
   </a>
@@ -255,3 +280,4 @@ If you use glassmith, a nod to Aave's original article is the right thing to do.
 <div align="center">
   <img src="https://capsule-render.vercel.app/api?type=waving&color=0:00d9ff,50:1a1a2e,100:0d1117&height=120&section=footer&text=Thanks%20for%20stopping%20by&fontSize=18&fontColor=ffffff&fontAlignY=72" alt="Thanks for stopping by" width="100%" />
 </div>
+<!-- /readme-padrao:footer -->

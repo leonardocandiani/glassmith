@@ -1,0 +1,42 @@
+{
+  "name": "glassmith",
+  "desc": "Forge real glass for the web",
+  "typing": [
+    "Forge real glass for the web",
+    "Optical refraction, not just blur and transparency",
+    "Chromatic aberration and specular highlights",
+    "Honest fallbacks: Chromium refracts, the rest stays crystalline"
+  ],
+  "hero": [
+    {
+      "src": "assets/hero.gif",
+      "alt": "glassmith: a liquid glass lens refracting the background",
+      "width": 300
+    }
+  ],
+  "tagline": "Optical refraction, chromatic aberration and specular highlights, with honest cross-browser fallbacks.",
+  "badges": [
+    "license",
+    {
+      "label": "dependencies",
+      "msg": "zero",
+      "color": "ACCENT"
+    },
+    {
+      "label": "works with",
+      "msg": "HTML, React, Vue"
+    },
+    "prs"
+  ],
+  "pitch": "**glassmith** gives you two layers: a crystalline base (blur, saturate, tint, lit rim) that works in every browser, and true SVG-displacement refraction on top where the engine supports it. Mark an element `.glass--refract` and ship it everywhere.",
+  "what": {
+    "product": "CSS + tiny JS library for real glass surfaces on the web",
+    "base": "crystalline layer: blur + saturate + tint + lit rim, every browser",
+    "refraction": "feDisplacementMap lens distortion via backdrop-filter: url(), Chromium only",
+    "fallback": "Safari and Firefox silently keep the crystalline base, by design",
+    "usage": "two stylesheets + refractAll(), or data-glassmith-auto on the script tag",
+    "frameworks": "plain HTML, React, Vue; no build step, no dependencies",
+    "credits": "technique from Apple's Liquid Glass and Aave's design system write-up",
+    "license": "MIT"
+  }
+}
